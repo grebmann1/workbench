@@ -1,5 +1,23 @@
 [
     {
+        "version": "2.1.8",
+        "date": "December 18th, 2026",
+        "sections": [
+            {
+                "title": "Security",
+                "categories": [
+                    {
+                        "category": "Usage analytics",
+                        "items": [
+                            "Workbench now excludes page URLs and referrers from analytics to protect Salesforce session information.",
+                            "Usage events also exclude org aliases, API endpoints, and error messages."
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
         "version": "2.1.7",
         "date": "October 28th, 2026",
         "sections": [

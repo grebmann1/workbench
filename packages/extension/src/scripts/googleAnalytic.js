@@ -53,6 +53,7 @@ async function getOrCreateClientId() {
 window.addEventListener('load', async () => {
     fetch(`${GA_ENDPOINT}?measurement_id=${MEASUREMENT_ID}&api_secret=${API_SECRET}`, {
         method: 'POST',
+        referrerPolicy: 'no-referrer',
         body: JSON.stringify({
             client_id: await getOrCreateClientId(),
             events: [
@@ -61,8 +62,8 @@ window.addEventListener('load', async () => {
                     params: {
                         session_id: await getOrCreateSessionId(),
                         engagement_time_msec: DEFAULT_ENGAGEMENT_TIME_IN_MSEC,
-                        page_title: 'Chrome Extension', //document.title,
-                        page_location: document.location.href,
+                        // Launch URLs and document titles can contain Salesforce credentials.
+                        page_title: 'Chrome Extension',
                     },
                 },
             ],

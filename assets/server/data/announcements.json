@@ -1,13 +1,13 @@
 {
     "announcement": {
-        "id": "2026-10-28-2-1-7",
+        "id": "2026-12-18-2-1-8",
         "active": true,
         "variant": "brand",
-        "title": "Workbench 2.1.7 is here",
-        "message": "Workbench 2.1.7 introduces Zana, the open-source desktop app with a powerful Salesforce agent, through new home and dismissible side-panel cards. Salesforce CLI is required to use the Zana Salesforce agent.",
+        "title": "Workbench 2.1.8 security update",
+        "message": "Update to Workbench 2.1.8 to protect Salesforce session information when using the extension.",
         "linkLabel": "View release notes",
         "linkUrl": "https://www.sf-workbench.com/app?applicationName=release",
-        "startsAt": "2026-10-27T23:00:00Z",
-        "endsAt": "2026-12-31T23:59:59Z"
+        "startsAt": "2026-12-18T00:00:00Z",
+        "endsAt": "2027-02-28T23:59:59Z"
     }
 }
