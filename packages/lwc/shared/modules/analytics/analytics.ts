@@ -81,6 +81,7 @@ async function postToGA(events: GAEvent[]): Promise<void> {
     try {
         await fetch(`${GA_ENDPOINT}?measurement_id=${MEASUREMENT_ID}&api_secret=${API_SECRET}`, {
             method: 'POST',
+            referrerPolicy: 'no-referrer',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
             keepalive: true,
@@ -97,13 +98,36 @@ class AnalyticsTracker {
     }
 
     async track(eventName: string, params: Record<string, unknown> = {}): Promise<void> {
+        // Only send feature labels and counts. URLs, aliases, and free-form errors can
+        // contain credentials, including when supplied through a generic event.
+        if (!/^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(eventName)) return;
+
+        const metrics: Record<string, string | number> = {};
+        for (const key of ['app_name', 'action_name', 'entrypoint', 'page_title']) {
+            const value = params[key];
+            if (typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9_ -]{0,63}$/.test(value)) {
+                metrics[key] = value;
+            }
+        }
+        for (const key of ['body_length', 'rows']) {
+            const value = params[key];
+            if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) {
+                metrics[key] = value;
+            }
+        }
+        if (
+            typeof params.method === 'string' &&
+            /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(params.method)
+        ) {
+            metrics.method = params.method;
+        }
         const session_id = await getOrCreateSessionId();
         const event = {
             name: eventName,
             params: {
                 session_id,
                 engagement_time_msec: DEFAULT_ENGAGEMENT_TIME_IN_MSEC,
-                ...params,
+                ...metrics,
             },
         };
         await postToGA([event]);
@@ -112,27 +136,16 @@ class AnalyticsTracker {
     async trackPageView({
         appName,
         pageTitle,
-        pageLocation,
     }: {
         appName?: string;
         pageTitle?: string;
+        /** @deprecated Ignored. Launch URLs must never be sent to analytics. */
         pageLocation?: string;
     } = {}): Promise<void> {
-        const session_id = await getOrCreateSessionId();
-        await postToGA([
-            {
-                name: 'page_view',
-                params: {
-                    session_id,
-                    engagement_time_msec: DEFAULT_ENGAGEMENT_TIME_IN_MSEC,
-                    page_title: pageTitle || appName || document.title,
-                    page_location:
-                        pageLocation ||
-                        (typeof document !== 'undefined' ? document.location.href : ''),
-                    app_name: appName,
-                },
-            },
-        ]);
+        await this.track('page_view', {
+            page_title: pageTitle || appName || 'Workbench',
+            app_name: appName,
+        });
     }
 
     async trackAppOpen(appName: string, extra: Record<string, unknown> = {}): Promise<void> {
@@ -149,14 +162,10 @@ class AnalyticsTracker {
 
     async trackError(
         appName: string,
-        error: Error | string | null | undefined,
+        _error: Error | string | null | undefined,
         extra: Record<string, unknown> = {}
     ): Promise<void> {
-        const message =
-            error && typeof error === 'object' && 'message' in error && error.message
-                ? error.message
-                : `${error}`;
-        await this.track('app_error', { app_name: appName, message, ...extra });
+        await this.track('app_error', { app_name: appName, ...extra });
     }
 }
 

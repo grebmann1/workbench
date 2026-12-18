@@ -1,6 +1,6 @@
 {
     "chrome": {
-        "announce": "Workbench <bold>2.1.7</bold> ist da — entdecke Zana, die Open-Source-Desktop-App mit einem leistungsstarken Salesforce-Agenten; Salesforce CLI erforderlich",
+        "announce": "Aktualisiere Workbench auf Version <bold>2.1.8</bold>, um eine wichtige Sicherheitslücke zu schließen.",
         "nav": {
             "github": "GitHub",
             "docs": "Docs",

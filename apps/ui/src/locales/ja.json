@@ -1,6 +1,6 @@
 {
     "chrome": {
-        "announce": "Workbench <bold>2.1.7</bold> リリース — 強力な Salesforce エージェントを搭載したオープンソースのデスクトップアプリ Zana を紹介。Salesforce CLI が必要です",
+        "announce": "重要なセキュリティ修正を含む Workbench <bold>2.1.8</bold> にアップデートしてください。",
         "nav": {
             "github": "GitHub",
             "docs": "ドキュメント",
